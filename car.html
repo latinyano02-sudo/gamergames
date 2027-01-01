@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Araba Oyunu</title>
+<style>
+    body {
+        margin: 0;
+        background: #222;
+        overflow: hidden;
+    }
+    #gameArea {
+        width: 400px;
+        height: 600px;
+        background: #555;
+        margin: auto;
+        position: relative;
+        overflow: hidden;
+        border: 3px solid white;
+    }
+    #car {
+        width: 50px;
+        height: 100px;
+        background: red;
+        position: absolute;
+        bottom: 20px;
+        left: 175px;
+        border-radius: 10px;
+    }
+    .enemy {
+        width: 50px;
+        height: 100px;
+        background: yellow;
+        position: absolute;
+        top: -120px;
+        border-radius: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div id="gameArea">
+    <div id="car"></div>
+</div>
+
+<script>
+let car = document.getElementById("car");
+let gameArea = document.getElementById("gameArea");
+let carX = 175;
+let speed = 5;
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowLeft" && carX > 0) carX -= 20;
+    if (e.key === "ArrowRight" && carX < 350) carX += 20;
+    car.style.left = carX + "px";
+});
+
+function createEnemy() {
+    let enemy = document.createElement("div");
+    enemy.classList.add("enemy");
+    enemy.style.left = Math.floor(Math.random() * 350) + "px";
+    gameArea.appendChild(enemy);
+
+    let enemyY = -100;
+
+    function moveEnemy() {
+        enemyY += speed;
+        enemy.style.top = enemyY + "px";
+
+        // Çarpışma kontrolü
+        if (enemyY > 480 &&
+            enemyX(enemy) < carX + 50 &&
+            enemyX(enemy) + 50 > carX) {
+            alert("ÇARPIŞTIN! Oyun bitti.");
+            location.reload();
+        }
+
+        if (enemyY < 650) {
+            requestAnimationFrame(moveEnemy);
+        } else {
+            enemy.remove();
+        }
+    }
+    moveEnemy();
+}
+
+function enemyX(enemy) {
+    return parseInt(enemy.style.left);
+}
+
+setInterval(createEnemy, 1500);
+</script>
+
+</body>
+</html>
