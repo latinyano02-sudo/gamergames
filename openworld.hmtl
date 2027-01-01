@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Açık Dünya Araba Oyunu</title>
+<style>
+body { margin:0; overflow:hidden; background:#000; }
+</style>
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// === SAHNE ===
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB);
+
+// === KAMERA ===
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 5000);
+camera.position.set(0, 10, 20);
+
+// === RENDER ===
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// === IŞIK ===
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(50,100,50);
+scene.add(light);
+
+// === ZEMİN (ÇİMEN) ===
+const grassGeo = new THREE.PlaneGeometry(5000, 5000);
+const grassMat = new THREE.MeshLambertMaterial({color:0x55aa55});
+const grass = new THREE.Mesh(grassGeo, grassMat);
+grass.rotation.x = -Math.PI/2;
+scene.add(grass);
+
+// === DAĞLAR ===
+function createMountain(x,z){
+    const geo = new THREE.ConeGeometry(80,150,8);
+    const mat = new THREE.MeshLambertMaterial({color:0x888888});
+    const m = new THREE.Mesh(geo,mat);
+    m.position.set(x,75,z);
+    scene.add(m);
+}
+createMountain(300,300);
+createMountain(-400,-200);
+createMountain(500,-300);
+
+// === YOLLAR ===
+function createRoad(x,z,w,h){
+    const geo = new THREE.PlaneGeometry(w,h);
+    const mat = new THREE.MeshLambertMaterial({color:0x333333});
+    const road = new THREE.Mesh(geo,mat);
+    road.rotation.x = -Math.PI/2;
+    road.position.set(x,0.1,z);
+    scene.add(road);
+}
+createRoad(0,0,2000,40);
+createRoad(0,300,2000,40);
+createRoad(300,0,40,2000);
+
+// === BİNALAR ===
+function createBuilding(x,z){
+    const geo = new THREE.BoxGeometry(50,100,50);
+    const mat = new THREE.MeshLambertMaterial({color:0x999999});
+    const b = new THREE.Mesh(geo,mat);
+    b.position.set(x,50,z);
+    scene.add(b);
+}
+for(let i=0;i<20;i++){
+    createBuilding(Math.random()*800-400, Math.random()*800-400);
+}
+
+// === BEYAZ MERCEDES BENZERİ ARABA ===
+const carGeo = new THREE.BoxGeometry(4,2,8);
+const carMat = new THREE.MeshLambertMaterial({color:0xffffff});
+const car = new THREE.Mesh(carGeo,carMat);
+car.position.set(0,1,0);
+scene.add(car);
+
+// === ARABA KONTROLLERİ ===
+let speed = 0;
+let turn = 0;
+const keys = {};
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// === ANİMASYON ===
+function animate(){
+    requestAnimationFrame(animate);
+
+    // Gaz - Fren
+    if(keys["w"]) speed += 0.2;
+    if(keys["s"]) speed -= 0.2;
+
+    // Dönüş
+    if(keys["a"]) turn -= 0.03;
+    if(keys["d"]) turn += 0.03;
+
+    // Sürtünme
+    speed *= 0.95;
+    turn *= 0.95;
+
+    // Araba hareketi
+    car.rotation.y += turn;
+    car.position.x += Math.sin(car.rotation.y) * speed;
+    car.position.z += Math.cos(car.rotation.y) * speed;
+
+    // Kamera takip
+    camera.position.x = car.position.x - Math.sin(car.rotation.y)*20;
+    camera.position.z = car.position.z - Math.cos(car.rotation.y)*20;
+    camera.position.y = car.position.y + 10;
+    camera.lookAt(car.position);
+
+    renderer.render(scene,camera);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
