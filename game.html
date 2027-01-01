@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Subway Style Runner</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #222;
+        font-family: Arial;
+    }
+    #menu {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: #111;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 32px;
+    }
+    #menu button {
+        padding: 20px 40px;
+        font-size: 28px;
+        margin-top: 20px;
+        cursor: pointer;
+    }
+    canvas {
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div id="menu">
+    Subway Style Runner<br>
+    <button onclick="startGame()">Başla</button>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Oyun değişkenleri
+let score = 0;
+let coins = [];
+let obstacles = [];
+let gameSpeed = 14;
+
+// Oyuncu
+let player = {
+    lane: 1,
+    y: canvas.height - 180,
+    size: 50,
+    jump: false,
+    jumpHeight: 0,
+    slide: false,
+    slideTimer: 0
+};
+
+let lanes = [
+    canvas.width / 2 - 150,
+    canvas.width / 2,
+    canvas.width / 2 + 150
+];
+
+// Başlat
+function startGame() {
+    document.getElementById("menu").style.display = "none";
+    canvas.style.display = "block";
+    gameLoop();
+}
+
+// Engel oluşturma
+setInterval(() => {
+    let type = Math.random() < 0.5 ? "normal" : "low";
+    obstacles.push({
+        lane: Math.floor(Math.random() * 3),
+        y: -60,
+        size: type === "normal" ? 60 : 30,
+        type: type
+    });
+}, 1200);
+
+// Coin oluşturma
+setInterval(() => {
+    coins.push({
+        lane: Math.floor(Math.random() * 3),
+        y: -40,
+        size: 30
+    });
+}, 1500);
+
+// Güncelleme
+function update() {
+    score++;
+
+    // Zıplama
+    if (player.jump) {
+        player.jumpHeight += 4;
+        if (player.jumpHeight >= 120) player.jump = false;
+    } else if (player.jumpHeight > 0) {
+        player.jumpHeight -= 4;
+    }
+
+    // Kayma
+    if (player.slide) {
+        player.slideTimer++;
+        if (player.slideTimer > 30) {
+            player.slide = false;
+            player.slideTimer = 0;
+        }
+    }
+
+    // Engelleri hareket ettir
+    obstacles.forEach(o => o.y += gameSpeed);
+    obstacles = obstacles.filter(o => o.y < canvas.height + 100);
+
+    // Coinleri hareket ettir
+    coins.forEach(c => c.y += gameSpeed);
+    coins = coins.filter(c => c.y < canvas.height + 100);
+
+    // Çarpışma
+    obstacles.forEach(o => {
+        let px = lanes[player.lane];
+        let py = player.y - player.jumpHeight + (player.slide ? 20 : 0);
+        let ps = player.size - (player.slide ? 20 : 0);
+
+        if (Math.abs(px - lanes[o.lane]) < 10 &&
+            o.y + o.size > py &&
+            o.y < py + ps) {
+
+            if (o.type === "normal" && !player.jump) gameOver();
+            if (o.type === "low" && !player.slide) gameOver();
+        }
+    });
+
+    // Coin toplama
+    coins.forEach(c => {
+        let px = lanes[player.lane];
+        let py = player.y - player.jumpHeight;
+        if (Math.abs(px - lanes[c.lane]) < 10 &&
+            c.y + c.size > py &&
+            c.y < py + player.size) {
+            score += 50;
+            c.y = canvas.height + 200;
+        }
+    });
+}
+
+// Çizimler
+function drawRoad() {
+    ctx.fillStyle = "#444";
+    ctx.fillRect(canvas.width / 2 - 250, 0, 500, canvas.height);
+}
+
+function drawPlayer() {
+    ctx.fillStyle = "yellow";
+    let px = lanes[player.lane];
+    let py = player.y - player.jumpHeight + (player.slide ? 20 : 0);
+    let ps = player.size - (player.slide ? 20 : 0);
+    ctx.fillRect(px - ps / 2, py, ps, ps);
+}
+
+function drawObstacles() {
+    obstacles.forEach(o => {
+        ctx.fillStyle = o.type === "normal" ? "red" : "blue";
+        ctx.fillRect(lanes[o.lane] - o.size / 2, o.y, o.size, o.size);
+    });
+}
+
+function drawCoins() {
+    ctx.fillStyle = "gold";
+    coins.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(lanes[c.lane], c.y, c.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+function drawScore() {
+    ctx.fillStyle = "white";
+    ctx.font = "28px Arial";
+    ctx.fillText("Skor: " + score, 20, 40);
+}
+
+// Oyun döngüsü
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawRoad();
+    drawPlayer();
+    drawObstacles();
+    drawCoins();
+    drawScore();
+
+    update();
+
+    requestAnimationFrame(gameLoop);
+}
+
+// Oyun bitti
+function gameOver() {
+    alert("Oyun Bitti! Skorun: " + score);
+    document.location.reload();
+}
+
+// Kontroller
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" && player.lane > 0) player.lane--;
+    if (e.key === "ArrowRight" && player.lane < 2) player.lane++;
+    if (e.key === "ArrowUp" && !player.jump) player.jump = true;
+    if (e.key === "ArrowDown" && !player.slide) player.slide = true;
+});
+
+// Mobil kontrol
+document.addEventListener("touchstart", e => {
+    let x = e.touches[0].clientX;
+    if (x < canvas.width / 2) player.lane = Math.max(0, player.lane - 1);
+    else player.lane = Math.min(2, player.lane + 1);
+});
+</script>
+
+</body>
+</html>
