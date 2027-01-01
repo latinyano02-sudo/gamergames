@@ -4,7 +4,8 @@ SubwayGame/
    game.js
    runner.png
    obstacle.png
-   ground.png<!DOCTYPE html>
+   ground.png
+   <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
