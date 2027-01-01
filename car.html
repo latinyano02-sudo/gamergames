@@ -93,38 +93,97 @@ setInterval(createEnemy, 1500);
 
 </body>
 </html>
-let carImg = new Image();
-carImg.src = "car.png";
-
-function drawCar() {
-    ctx.drawImage(carImg, carX, carY, carWidth, carHeight);
-}let lines = [];
-for (let i = 0; i < 10; i++) {
-    lines.push({ x: canvas.width / 2 - 5, y: i * 60 });
-}
-
-function drawLines() {
-    ctx.fillStyle = "white";
-    lines.forEach(line => {
-        ctx.fillRect(line.x, line.y, 10, 40);
-        line.y += 5;
-        if (line.y > canvas.height) {
-            line.y = -40;
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Araba Oyunu</title>
+    <style>
+        body {
+            margin: 0;
+            background: #222;
+            overflow: hidden;
         }
-    });
-}let score = 0;
+        canvas {
+            background: #444;
+            display: block;
+            margin: auto;
+            border: 3px solid white;
+        }
+    </style>
+</head>
+<body>
 
-function updateScore() {
-    score++;
-    ctx.fillStyle = "white";
-    ctx.font = "20px Arial";
-    ctx.fillText("Puan: " + score, 10, 30);
-}function gameLoop() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+<canvas id="gameCanvas" width="400" height="600"></canvas>
 
-    drawLines();
-    drawCar();
-    updateScore();
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
-    requestAnimationFrame(gameLoop);
-}
+    // Araba ayarları
+    let carWidth = 50;
+    let carHeight = 80;
+    let carX = canvas.width / 2 - carWidth / 2;
+    let carY = canvas.height - carHeight - 20;
+
+    // Araba resmi
+    let carImg = new Image();
+    carImg.src = "car.png"; // aynı klasörde olmalı
+
+    // Yol çizgileri
+    let lines = [];
+    for (let i = 0; i < 10; i++) {
+        lines.push({ x: canvas.width / 2 - 5, y: i * 80 });
+    }
+
+    // Puan
+    let score = 0;
+
+    // Klavye kontrolü
+    let keys = {};
+    document.addEventListener("keydown", (e) => keys[e.key] = true);
+    document.addEventListener("keyup", (e) => keys[e.key] = false);
+
+    function moveCar() {
+        if (keys["ArrowLeft"] && carX > 0) carX -= 5;
+        if (keys["ArrowRight"] && carX < canvas.width - carWidth) carX += 5;
+    }
+
+    function drawCar() {
+        ctx.drawImage(carImg, carX, carY, carWidth, carHeight);
+    }
+
+    function drawLines() {
+        ctx.fillStyle = "white";
+        lines.forEach(line => {
+            ctx.fillRect(line.x, line.y, 10, 50);
+            line.y += 5;
+            if (line.y > canvas.height) {
+                line.y = -50;
+            }
+        });
+    }
+
+    function updateScore() {
+        score++;
+        ctx.fillStyle = "white";
+        ctx.font = "24px Arial";
+        ctx.fillText("Puan: " + score, 10, 30);
+    }
+
+    function gameLoop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        moveCar();
+        drawLines();
+        drawCar();
+        updateScore();
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+</script>
+
+</body>
+</html>
