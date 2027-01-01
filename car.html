@@ -93,3 +93,38 @@ setInterval(createEnemy, 1500);
 
 </body>
 </html>
+let carImg = new Image();
+carImg.src = "car.png";
+
+function drawCar() {
+    ctx.drawImage(carImg, carX, carY, carWidth, carHeight);
+}let lines = [];
+for (let i = 0; i < 10; i++) {
+    lines.push({ x: canvas.width / 2 - 5, y: i * 60 });
+}
+
+function drawLines() {
+    ctx.fillStyle = "white";
+    lines.forEach(line => {
+        ctx.fillRect(line.x, line.y, 10, 40);
+        line.y += 5;
+        if (line.y > canvas.height) {
+            line.y = -40;
+        }
+    });
+}let score = 0;
+
+function updateScore() {
+    score++;
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Puan: " + score, 10, 30);
+}function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawLines();
+    drawCar();
+    updateScore();
+
+    requestAnimationFrame(gameLoop);
+}
