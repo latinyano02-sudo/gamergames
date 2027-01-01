@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Subway Surfers Tarzı Koşu Oyunu</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            margin: auto;
+            background: #222;
+            border: 4px solid white;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Şeritler (lane)
+const lanes = [80, 200, 320];
+let currentLane = 1;
+
+// Karakter ayarları
+let charWidth = 60;
+let charHeight = 100;
+let charX = lanes[currentLane] - charWidth / 2;
+let charY = canvas.height - charHeight - 20;
+let isJumping = false;
+let jumpHeight = 0;
+let jumpSpeed = 0;
+
+// Karakter resmi (arkadan görünen koşucu)
+let charImg = new Image();
+charImg.src = "runner.png";
+
+// Engel resmi
+let obsImg = new Image();
+obsImg.src = "obstacle.png";
+
+// Yol dokusu (opsiyonel)
+let groundImg = new Image();
+groundImg.src = "ground.png";
+
+// Engel
+let obstacle = {
+    lane: Math.floor(Math.random() * 3),
+    x: lanes[1],
+    y: -150,
+    width: 60,
+    height: 100,
+    speed: 7
+};
+
+// Puan
+let score = 0;
+
+// Kontroller
+document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" && currentLane > 0) {
+        currentLane--;
+    }
+    if (e.key === "ArrowRight" && currentLane < 2) {
+        currentLane++;
+    }
+    if (e.key === "ArrowUp" && !isJumping) {
+        isJumping = true;
+        jumpSpeed = 12;
+    }
+});
+
+function updateCharacter() {
+    charX = lanes[currentLane] - charWidth / 2;
+
+    if (isJumping) {
+        charY -= jumpSpeed;
+        jumpSpeed -= 0.6;
+
+        if (charY >= canvas.height - charHeight - 20) {
+            charY = canvas.height - charHeight - 20;
+            isJumping = false;
+        }
+    }
+}
+
+function drawCharacter() {
+    ctx.drawImage(charImg, charX, charY, charWidth, charHeight);
+}
+
+function drawObstacle() {
+    obstacle.x = lanes[obstacle.lane] - obstacle.width / 2;
+    ctx.drawImage(obsImg, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    obstacle.y += obstacle.speed;
+
+    if (obstacle.y > canvas.height + 50) {
+        obstacle.y = -150;
+        obstacle.lane = Math.floor(Math.random() * 3);
+        score += 10;
+        obstacle.speed += 0.3;
+    }
+}
+
+function drawGround() {
+    if (groundImg.complete) {
+        ctx.drawImage(groundImg, 0, 0, canvas.width, canvas.height);
+    }
+}
+
+function drawRoadLines() {
+    ctx.fillStyle = "white";
+    for (let i = 0; i < 12; i++) {
+        ctx.fillRect(canvas.width / 2 - 5, i * 60, 10, 40);
+    }
+}
+
+function updateScore() {
+    ctx.fillStyle = "white";
+    ctx.font = "24px Arial";
+    ctx.fillText("Puan: " + score, 10, 30);
+}
+
+function checkCollision() {
+    if (
+        charX < obstacle.x + obstacle.width &&
+        charX + charWidth > obstacle.x &&
+        charY < obstacle.y + obstacle.height &&
+        charY + charHeight > obstacle.y &&
+        !isJumping
+    ) {
+        return true;
+    }
+    return false;
+}
+
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawGround();
+    drawRoadLines();
+    updateCharacter();
+    drawCharacter();
+    drawObstacle();
+    updateScore();
+
+    if (checkCollision()) {
+        ctx.fillStyle = "red";
+        ctx.font = "40px Arial";
+        ctx.fillText("OYUN BİTTİ!", 80, 300);
+        return;
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
